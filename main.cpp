@@ -8,6 +8,17 @@ struct Company
     float cash = 5000.0f;
     int level = 1;
 };
+void DrawStatboxes(Company *corp){
+    DrawText("Stock Price:", 25, 25, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->stock) ,25, 55,  28, GREEN);
+     DrawText("Company Value:", 25, 140, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->companyValue) ,25, 170,  28, GREEN);
+    DrawText("Cash:", 25, 255, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->cash) ,25, 285,  28, GREEN);
+        DrawRectangleRoundedLines({10, 10, 230, 100}, 0.3, 8, GREEN);
+        DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
+        DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
+}
 int main()
 {
     Company Corpo;
@@ -60,13 +71,8 @@ int main()
                 RevenueTimer -= 10;
                 Corpo.cash += Corpo.revenue;
             }
-            
-        DrawText(TextFormat("Stock Price: %.2f", Corpo.stock), 15, 45, 20, GREEN);
-        DrawText(TextFormat("Company Value: %.2f", Corpo.companyValue), 15, 160, 20, GREEN);
-        DrawText(TextFormat("Cash: %.2f", Corpo.cash), 15, 275, 20, GREEN);
-        DrawRectangleRoundedLines({10, 10, 230, 100}, 0.3, 8, GREEN);
-        DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
-        DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
+
+        DrawStatboxes(&Corpo);
         EndDrawing();
     }
     CloseWindow();
