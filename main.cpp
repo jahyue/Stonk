@@ -9,25 +9,35 @@ struct Company
     int level = 1;
 };
 void DrawStatboxes(Company *corp){
-    DrawText("Stock Price:", 25, 25, 16, LIGHTGRAY);
-    DrawText(TextFormat("$%.2f", corp->stock) ,25, 55,  28, GREEN);
-    DrawText("Company Value:", 25, 140, 16, LIGHTGRAY);
-    DrawText(TextFormat("$%.2f", corp->companyValue) ,25, 170,  28, GREEN);
-    DrawText("Cash:", 25, 255, 16, LIGHTGRAY);
-    DrawText(TextFormat("$%.2f", corp->cash) ,25, 285,  28, GREEN);
-    DrawRectangleRoundedLines({10, 10, 230, 100}, 0.3, 8, GREEN);
-    DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
-    DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 25, 230, 110}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 145, 230, 110}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 265, 230, 120}, 0.3, 8, GREEN);
+    DrawText("Stock Price:", 25, 65, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->stock) ,25, 90,  28, GREEN);
+    DrawText("Company Value:", 25, 170, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->companyValue) ,25, 195,  28, GREEN);
+    DrawText("Cash:", 25, 275, 16, LIGHTGRAY);
+    DrawText(TextFormat("$%.2f", corp->cash) ,25, 300,  28, GREEN);
 }
 void DrawGraph(float *Prices, int pricecount, float minPrice, float maxPrice, float bottomChart, float topChart){
-    DrawText("Stock Price Graph", 300, 25, 16, LIGHTGRAY);
-    DrawRectangleRoundedLines({295, 10, 500, 200}, 0.3, 8, GREEN);
+    DrawText("Stock Price Graph", 275, 40, 16, LIGHTGRAY);
+    DrawRectangleRoundedLines({255, 25, 535, 360}, 0.1, 8, GREEN);
+
     for (int i = 0; i < pricecount; i++)
     {
         float x1 = 300 + (i * 50);
-        float y1 = bottomChart - ((Prices[i] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
         float x2 = 300 + ((i + 1) * 50);
-        float y2 = bottomChart - ((Prices[i + 1] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
+        float y1, y2;
+        if (maxPrice == minPrice)
+        {
+            y1 = (bottomChart + topChart )/2;
+            y2 = (bottomChart + topChart )/2;
+            
+        }else{
+              y1 = bottomChart - ((Prices[i] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
+            y2 = bottomChart - ((Prices[i + 1] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
+        }
+
         DrawLine(x1, y1, x2, y2, GREEN);
     }
 }
@@ -43,8 +53,8 @@ int main()
     float maxPrice = Corpo.stock;
     float minPrice = Corpo.stock;
     Prices[pricecount] = Corpo.stock;
-    float bottomChart = 400;
-    float topChart = 100;
+    float bottomChart =375;
+    float topChart = 85;
     
     InitWindow(800, 600, "STONK");
     SetTargetFPS(60);
@@ -55,6 +65,7 @@ int main()
         float dt = GetFrameTime();
         StockTimer += dt;
         RevenueTimer += dt;
+
         if (StockTimer >= 2)
         {
             StockTimer -= 2;
