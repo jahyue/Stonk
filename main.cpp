@@ -11,13 +11,13 @@ struct Company
 void DrawStatboxes(Company *corp){
     DrawText("Stock Price:", 25, 25, 16, LIGHTGRAY);
     DrawText(TextFormat("$%.2f", corp->stock) ,25, 55,  28, GREEN);
-     DrawText("Company Value:", 25, 140, 16, LIGHTGRAY);
+    DrawText("Company Value:", 25, 140, 16, LIGHTGRAY);
     DrawText(TextFormat("$%.2f", corp->companyValue) ,25, 170,  28, GREEN);
     DrawText("Cash:", 25, 255, 16, LIGHTGRAY);
     DrawText(TextFormat("$%.2f", corp->cash) ,25, 285,  28, GREEN);
-        DrawRectangleRoundedLines({10, 10, 230, 100}, 0.3, 8, GREEN);
-        DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
-        DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 10, 230, 100}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
+    DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
 }
 int main()
 {
@@ -28,7 +28,12 @@ int main()
     float previousValue = Corpo.stock;
     float difference = 0.0f;
     int pricecount = 0;
+    float maxPrice = Corpo.stock;
+    float minPrice = Corpo.stock;
     Prices[pricecount] = Corpo.stock;
+    float bottomChart = 400;
+    float topChart = 100;
+    
     InitWindow(800, 600, "STONK");
     SetTargetFPS(60);
     while (!WindowShouldClose())
@@ -52,6 +57,7 @@ int main()
             }else{
                 pricecount++;
             }
+            
             Corpo.stock += (float)GetRandomValue(-200, 200) / 100.0f;
             if (Corpo.stock < 1)
             {
@@ -61,6 +67,17 @@ int main()
             previousValue = Corpo.stock;
             Corpo.companyValue += difference * 1000;
             Prices[pricecount] = Corpo.stock;
+            maxPrice = Prices[0];
+            minPrice = Prices[0];
+            for (int i = 0; i < pricecount + 1; i++)
+                {
+                    if(minPrice > Prices[i]){
+                        minPrice = Prices[i];
+                    }
+                    if(maxPrice < Prices[i]){
+                        maxPrice = Prices[i];
+                    }
+                }
             
             
 
