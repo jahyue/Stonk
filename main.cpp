@@ -19,6 +19,18 @@ void DrawStatboxes(Company *corp){
     DrawRectangleRoundedLines({10, 125, 230, 100}, 0.3, 8, GREEN);
     DrawRectangleRoundedLines({10, 240, 230, 100}, 0.3, 8, GREEN);
 }
+void DrawGraph(float *Prices, int pricecount, float minPrice, float maxPrice, float bottomChart, float topChart){
+    DrawText("Stock Price Graph", 300, 25, 16, LIGHTGRAY);
+    DrawRectangleRoundedLines({295, 10, 500, 200}, 0.3, 8, GREEN);
+    for (int i = 0; i < pricecount; i++)
+    {
+        float x1 = 300 + (i * 50);
+        float y1 = bottomChart - ((Prices[i] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
+        float x2 = 300 + ((i + 1) * 50);
+        float y2 = bottomChart - ((Prices[i + 1] - minPrice) / (maxPrice - minPrice)) * (bottomChart - topChart);
+        DrawLine(x1, y1, x2, y2, GREEN);
+    }
+}
 int main()
 {
     Company Corpo;
@@ -90,6 +102,8 @@ int main()
             }
 
         DrawStatboxes(&Corpo);
+        
+        DrawGraph(Prices, pricecount, minPrice, maxPrice, bottomChart, topChart);
         EndDrawing();
     }
     CloseWindow();
