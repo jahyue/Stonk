@@ -25,8 +25,8 @@
 
         for (int i = 0; i < pricecount; i++)
         {
-            float x1 = 300 + (i * 50);
-            float x2 = 300 + ((i + 1) * 50);
+            float x1 = 275 + (i * 50);
+            float x2 = 275 + ((i + 1) * 50);
             float y1, y2;
             if (maxPrice == minPrice)
             {
@@ -55,8 +55,6 @@
         float Prices[10];
         float StockTimer = 0.0f;
         float RevenueTimer = 0.0f;
-        float previousValue = Corpo.stock;
-        float difference = 0.0f;
         int pricecount = 0;
         float maxPrice = Corpo.stock;
         float minPrice = Corpo.stock;
@@ -77,7 +75,7 @@
             if (StockTimer >= 2)
             {
                 StockTimer -= 2;
-                
+                float targetPrice = Corpo.companyValue / 10000;
                 if (pricecount == 9)
                 {
                     for (int i = 0; i < 10 - 1; i++)
@@ -89,14 +87,12 @@
                     pricecount++;
                 }
                 
-                Corpo.stock += (float)GetRandomValue(-200, 200) / 100.0f;
+                Corpo.stock +=  (targetPrice - Corpo.stock) * 0.1f +(float)GetRandomValue(-200, 200) / 100.0f;
                 if (Corpo.stock < 1)
                 {
                     Corpo.stock = 1;
                 }
-                difference = Corpo.stock - previousValue;
-                previousValue = Corpo.stock;
-                Corpo.companyValue += difference * 1000;
+        
                 Prices[pricecount] = Corpo.stock;
                 maxPrice = Prices[0];
                 minPrice = Prices[0];
@@ -118,6 +114,8 @@
                 {
                     RevenueTimer -= 10;
                     Corpo.cash += Corpo.revenue;
+                    Corpo.companyValue += Corpo.revenue * 5
+                    ;
                 }
 
             DrawStatboxes(&Corpo);
