@@ -42,8 +42,11 @@
         }
     }
     void DrawUpgrades(Company *corp){
-        DrawRectangleRoundedLines({10, 400, 780, 180}, 0.3, 8, GREEN);
+        DrawRectangleRoundedLines({10, 400, 780, 180}, 0.1, 8, GREEN);
         DrawText("Upgrades:", 25, 415, 16, LIGHTGRAY);
+        DrawRectangleRoundedLines({23, 435, 250, 135}, 0.2, 8, GREEN);
+        DrawRectangleRoundedLines({277, 435, 250, 135}, 0.2, 8, GREEN);
+        DrawRectangleRoundedLines({531, 435, 250, 135}, 0.2, 8, GREEN);
     }
 
     int main()
