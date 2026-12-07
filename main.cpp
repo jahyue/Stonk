@@ -8,21 +8,48 @@
         float cash = 5000.0f;
         int level = 1;
     };
-    void DrawStatboxes(Company *corp){
-        DrawRectangleRoundedLines({10, 25, 230, 110}, 0.3, 8, GREEN);
+    struct Upgrade
+    {
+        int level = 0;
+        float cost = 1000.0f;
+        float effect = 1.0f;
+    };
+    void DrawStatboxes(Company *corp, float difference){
+        DrawRectangleRoundedLines({10, 25, 230, 115}, 0.3, 8, GREEN);
         DrawRectangleRoundedLines({10, 145, 230, 110}, 0.3, 8, GREEN);
         DrawRectangleRoundedLines({10, 265, 230, 120}, 0.3, 8, GREEN);
         DrawText("Stock Price:", 25, 55, 16, LIGHTGRAY);
+        if (difference < 0)
+        {
+            DrawText(TextFormat("$%.2f", difference) ,25, 105,  14, RED);
+        }
+        else if (difference > 0)
+        {
+            DrawText(TextFormat("$+%.2f", difference) ,25, 105,  14, GREEN);
+        } else{
+            DrawText(TextFormat("$%.2f", difference) ,25, 105,  14, GRAY);
+        }
+        
         DrawText(TextFormat("$%.2f", corp->stock) ,25, 76,  28, GREEN);
+
         DrawText("Company Value:", 25, 176, 16, LIGHTGRAY);
         DrawText(TextFormat("$%.2f", corp->companyValue) ,25, 196,  28, GREEN);
         DrawText("Cash:", 25, 301, 16, LIGHTGRAY);
         DrawText(TextFormat("$%.2f", corp->cash) ,25, 321,  28, GREEN);
     }
-    void DrawGraph(float *Prices, int pricecount, float minPrice, float maxPrice, float bottomChart, float topChart){
+    void DrawGraph(float *Prices, int pricecount, float minPrice, float maxPrice, float bottomChart, float topChart, int marketMood){
         DrawText("Stock Price Graph", 275, 40, 16, LIGHTGRAY);
         DrawRectangleRoundedLines({255, 25, 535, 360}, 0.1, 8, GREEN);
-
+        if (marketMood > 4)
+                {
+                    DrawText("Neutral", 710, 40, 16, LIGHTGRAY);
+                    
+                }else if (marketMood > 2)
+                {
+                    DrawText("Good", 710, 40, 16, GREEN);
+                }else{
+                    DrawText("Bad", 710, 40, 16, RED);
+                }
         for (int i = 0; i < pricecount; i++)
         {
             float x1 = 275 + (i * 50);
@@ -52,30 +79,41 @@
     int main()
     {
         Company Corpo;
+        Upgrade marketResearch;
+        Upgrade riskManagement;
+        Upgrade businessDevelopment;
         float Prices[10];
         float StockTimer = 0.0f;
         float RevenueTimer = 0.0f;
+        float EventTimer = 0.0f;
         int pricecount = 0;
         float maxPrice = Corpo.stock;
         float minPrice = Corpo.stock;
         Prices[pricecount] = Corpo.stock;
         float bottomChart =375;
+        float prevPrice = Corpo.stock;
+        float difference = 0;
         float topChart = 85;
-        
+        float marketSentiment = 0.0f;
+        int marketMood = 0;
         InitWindow(800, 600, "STONK");
         SetTargetFPS(60);
+        Vector2 mousePos;
         while (!WindowShouldClose())
         {
+            mousePos = GetMousePosition();
             BeginDrawing();
             ClearBackground(BLACK);
             float dt = GetFrameTime();
             StockTimer += dt;
             RevenueTimer += dt;
-
+            EventTimer += dt;
             if (StockTimer >= 2)
             {
                 StockTimer -= 2;
-                float targetPrice = Corpo.companyValue / 10000;
+                      
+
+                
                 if (pricecount == 9)
                 {
                     for (int i = 0; i < 10 - 1; i++)
@@ -87,7 +125,7 @@
                     pricecount++;
                 }
                 
-                Corpo.stock +=  (targetPrice - Corpo.stock) * 0.1f +(float)GetRandomValue(-200, 200) / 100.0f;
+                Corpo.stock +=  (float)GetRandomValue(-50, 50) / 100.0f + marketSentiment;
                 if (Corpo.stock < 1)
                 {
                     Corpo.stock = 1;
@@ -105,22 +143,54 @@
                             maxPrice = Prices[i];
                         }
                     }
-                
+                Corpo.companyValue = Corpo.stock * 10000.0f;
+                difference = Corpo.stock - prevPrice;
+                prevPrice = Corpo.stock;
                 
 
                 
             }
             if (RevenueTimer >= 10)
                 {
+                    marketMood = GetRandomValue(1,8);
+                if (marketMood > 4)
+                {
+                    marketSentiment = 0.0f;
+                    
+                }else if (marketMood > 2)
+                {
+                    marketSentiment = Corpo.stock * 0.05f;
+                }else{
+                    marketSentiment = Corpo.stock * -0.05f;
+                    
+                }
                     RevenueTimer -= 10;
                     Corpo.cash += Corpo.revenue;
-                    Corpo.companyValue += Corpo.revenue * 5
+                    Corpo.revenue += Corpo.companyValue * 0.001f;
+              
                     ;
                 }
-
-            DrawStatboxes(&Corpo);
+            if (EventTimer >= 60)
+                {
+                    EventTimer -= 60;
+                    int eventType = GetRandomValue(0, 100);
+                    if (eventType == 0)
+                    {
+                        Corpo.revenue *= 1.1f;
+                    }
+                    else if (eventType == 1)
+                    {
+                        Corpo.revenue *= 0.9f;
+                    }
+                }
+            DrawCircleV(mousePos, 20.0f, MAROON);
+            if(CheckCollisionPointRec(mousePos, {23, 435, 250, 135}))
+            {
+                DrawText("Upgrade 1", 50, 500, 16, LIGHTGRAY);
+            }   
+            DrawStatboxes(&Corpo, difference);
             DrawUpgrades(&Corpo);
-            DrawGraph(Prices, pricecount, minPrice, maxPrice, bottomChart, topChart);
+            DrawGraph(Prices, pricecount, minPrice, maxPrice, bottomChart, topChart, marketMood);
             EndDrawing();
         }
         CloseWindow();
