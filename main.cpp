@@ -68,12 +68,38 @@
             DrawLine(x1, y1, x2, y2, GREEN);
         }
     }
-    void DrawUpgrades(Company *corp){
+    void DrawUpgrades(Company *corp , Upgrade *marketResearch, Upgrade *riskManagement, Upgrade *businessDevelopment, Vector2 mousePos){
         DrawRectangleRoundedLines({10, 400, 780, 180}, 0.1, 8, GREEN);
         DrawText("Upgrades:", 25, 415, 16, LIGHTGRAY);
+
         DrawRectangleRoundedLines({23, 435, 250, 135}, 0.2, 8, GREEN);
+        DrawText("Market Research", 50, 450, 16, LIGHTGRAY);
+        DrawText(TextFormat("Level: %d", marketResearch->level), 50, 470, 16, LIGHTGRAY);
+        DrawText(TextFormat("Cost: $%.2f", marketResearch->cost), 50, 490, 16, LIGHTGRAY);
+        DrawText(TextFormat("Bonus: +%.2f%%", (marketResearch->effect - 1) * 100), 50, 510, 16, LIGHTGRAY);
+        if(CheckCollisionPointRec(mousePos, {23, 435, 250, 135}))
+            {
+                DrawRectangleRoundedLines({23, 435, 250, 135}, 0.2, 8, YELLOW);
+            } 
         DrawRectangleRoundedLines({277, 435, 250, 135}, 0.2, 8, GREEN);
+        DrawText("Risk Management", 300, 450, 16, LIGHTGRAY);
+        DrawText(TextFormat("Level: %d", riskManagement->level), 300, 470, 16, LIGHTGRAY);
+        DrawText(TextFormat("Cost: $%.2f", riskManagement->cost), 300, 490, 16, LIGHTGRAY);
+        DrawText(TextFormat("Protection: %.2f%%", (1 - riskManagement->effect) * 100), 300, 510, 16, LIGHTGRAY);
+if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
+            {
+                DrawRectangleRoundedLines({277, 435, 250, 135}, 0.2, 8, YELLOW);
+            } 
         DrawRectangleRoundedLines({531, 435, 250, 135}, 0.2, 8, GREEN);
+        DrawText("Business Development", 550, 450, 16, LIGHTGRAY);
+        DrawText(TextFormat("Level: %d", businessDevelopment->level), 550, 470, 16, LIGHTGRAY);
+        DrawText(TextFormat("Cost: $%.2f", businessDevelopment->cost), 550, 490, 16, LIGHTGRAY);
+        DrawText(TextFormat("Growth: +%.2f%%", (businessDevelopment->effect - 1) * 100), 550, 510, 16, LIGHTGRAY);
+        if(CheckCollisionPointRec(mousePos, {531, 435, 250, 135}))
+            {
+                DrawRectangleRoundedLines({531, 435, 250, 135}, 0.2, 8, YELLOW);
+            } 
+        
     }
 
     int main()
@@ -184,12 +210,39 @@
                     }
                 }
             DrawCircleV(mousePos, 20.0f, MAROON);
-            if(CheckCollisionPointRec(mousePos, {23, 435, 250, 135}))
-            {
-                DrawText("Upgrade 1", 50, 500, 16, LIGHTGRAY);
-            }   
+            
             DrawStatboxes(&Corpo, difference);
-            DrawUpgrades(&Corpo);
+            if(CheckCollisionPointRec(mousePos, {23, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            {
+                if (Corpo.cash >= marketResearch.cost)
+                {
+                    Corpo.cash -= marketResearch.cost;
+                    marketResearch.level++;
+                    marketResearch.cost *= 1.5f;
+                    marketResearch.effect *= 1.1f;
+                }
+            }
+            if(CheckCollisionPointRec(mousePos, {271, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            {
+                if (Corpo.cash >= riskManagement.cost)
+                {
+                    Corpo.cash -= riskManagement.cost;
+                    riskManagement.level++;
+                    riskManagement.cost *= 1.5f;
+                    riskManagement.effect *= 1.1f;
+                }
+            }
+            if(CheckCollisionPointRec(mousePos, {531, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            {
+                if (Corpo.cash >= businessDevelopment.cost)
+                {
+                    Corpo.cash -= businessDevelopment.cost;
+                    businessDevelopment.level++;
+                    businessDevelopment.cost *= 1.5f;
+                    businessDevelopment.effect *= 1.1f;
+                }
+            }
+            DrawUpgrades(&Corpo, &marketResearch, &riskManagement, &businessDevelopment, mousePos);
             DrawGraph(Prices, pricecount, minPrice, maxPrice, bottomChart, topChart, marketMood);
             EndDrawing();
         }
