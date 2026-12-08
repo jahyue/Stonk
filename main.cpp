@@ -150,8 +150,14 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
                 }else{
                     pricecount++;
                 }
-                
-                Corpo.stock +=  (float)GetRandomValue(-50, 50) / 100.0f + marketSentiment;
+                float randomFluctuation = GetRandomValue(-50 , 50) / 100.0f;
+                if(randomFluctuation < 0)
+                {
+                    randomFluctuation *= riskManagement.effect;
+                }else{
+                    randomFluctuation *= marketResearch.effect;
+                }
+                Corpo.stock += randomFluctuation + marketSentiment;
                 if (Corpo.stock < 1)
                 {
                     Corpo.stock = 1;
@@ -192,7 +198,7 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
                 }
                     RevenueTimer -= 10;
                     Corpo.cash += Corpo.revenue;
-                    Corpo.revenue += Corpo.companyValue * 0.001f;
+                    Corpo.revenue += Corpo.companyValue * 0.001f *businessDevelopment.effect;
               
                     ;
                 }
@@ -222,14 +228,14 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
                     marketResearch.effect *= 1.1f;
                 }
             }
-            if(CheckCollisionPointRec(mousePos, {271, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
+            if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
             {
                 if (Corpo.cash >= riskManagement.cost)
                 {
                     Corpo.cash -= riskManagement.cost;
                     riskManagement.level++;
                     riskManagement.cost *= 1.5f;
-                    riskManagement.effect *= 1.1f;
+                    riskManagement.effect *= 0.9f;
                 }
             }
             if(CheckCollisionPointRec(mousePos, {531, 435, 250, 135}) && IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
