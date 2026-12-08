@@ -1,5 +1,6 @@
     #include <raylib.h>
     #include <fstream>
+    #include <chrono>
     struct Company
     {
         float stock = 10.0f;
@@ -108,7 +109,9 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
         std::ifstream loadFile("save.txt");
          Upgrade marketResearch;
         Upgrade riskManagement;
-        Upgrade businessDevelopment;
+            Upgrade businessDevelopment;
+        long long lastSavedTime = 0;
+        long long elapsedTime = 0;
         if (loadFile.is_open())
         {
             loadFile >> Corpo.stock;
@@ -124,8 +127,20 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
             loadFile >> businessDevelopment.level;
             loadFile >> businessDevelopment.cost;
             loadFile >> businessDevelopment.effect;
+            loadFile >> lastSavedTime;
             loadFile.close();
         }
+        if (lastSavedTime != 0)
+        {
+            elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count() - lastSavedTime;
+            int revenueIntervals = elapsedTime / 10;
+            for (int i = 0; i < revenueIntervals; i++)
+            {
+                Corpo.cash += Corpo.revenue;
+                Corpo.revenue += Corpo.companyValue * 0.001f * businessDevelopment.effect;
+            }
+        }
+        
         float Prices[10];
         float StockTimer = 0.0f;
         float RevenueTimer = 0.0f;
@@ -284,6 +299,8 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
         saveFile << businessDevelopment.level << std::endl;
         saveFile << businessDevelopment.cost << std::endl;
         saveFile << businessDevelopment.effect << std::endl;
+        auto currentTime= std::chrono::system_clock::now();
+        saveFile << std::chrono::duration_cast<std::chrono::seconds>(currentTime.time_since_epoch()).count() << std::endl;
         saveFile.close();
         CloseWindow();
         return 0;
