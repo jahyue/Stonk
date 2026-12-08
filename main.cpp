@@ -1,13 +1,13 @@
     #include <raylib.h>
-
+    #include <fstream>
     struct Company
     {
         float stock = 10.0f;
         float companyValue = 100000.0f;
         float revenue = 100.0f;
         float cash = 5000.0f;
-        int level = 1;
     };
+    
     struct Upgrade
     {
         int level = 0;
@@ -105,9 +105,27 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
     int main()
     {
         Company Corpo;
-        Upgrade marketResearch;
+        std::ifstream loadFile("save.txt");
+         Upgrade marketResearch;
         Upgrade riskManagement;
         Upgrade businessDevelopment;
+        if (loadFile.is_open())
+        {
+            loadFile >> Corpo.stock;
+            loadFile >> Corpo.companyValue;
+            loadFile >> Corpo.revenue;
+            loadFile >> Corpo.cash;
+            loadFile >> marketResearch.level;
+            loadFile >> marketResearch.cost;
+            loadFile >> marketResearch.effect;
+            loadFile >> riskManagement.level;
+            loadFile >> riskManagement.cost;
+            loadFile >> riskManagement.effect;
+            loadFile >> businessDevelopment.level;
+            loadFile >> businessDevelopment.cost;
+            loadFile >> businessDevelopment.effect;
+            loadFile.close();
+        }
         float Prices[10];
         float StockTimer = 0.0f;
         float RevenueTimer = 0.0f;
@@ -252,6 +270,21 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
             DrawGraph(Prices, pricecount, minPrice, maxPrice, bottomChart, topChart, marketMood);
             EndDrawing();
         }
+        std::ofstream saveFile("save.txt");
+        saveFile << Corpo.stock << std::endl;
+        saveFile << Corpo.companyValue << std::endl;
+        saveFile << Corpo.revenue << std::endl;
+        saveFile << Corpo.cash << std::endl;
+        saveFile << marketResearch.level << std::endl;
+        saveFile << marketResearch.cost << std::endl;
+        saveFile << marketResearch.effect << std::endl;
+        saveFile << riskManagement.level << std::endl;
+        saveFile << riskManagement.cost << std::endl;
+        saveFile << riskManagement.effect << std::endl;
+        saveFile << businessDevelopment.level << std::endl;
+        saveFile << businessDevelopment.cost << std::endl;
+        saveFile << businessDevelopment.effect << std::endl;
+        saveFile.close();
         CloseWindow();
         return 0;
     }
