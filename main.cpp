@@ -130,10 +130,14 @@ if(CheckCollisionPointRec(mousePos, {277, 435, 250, 135}))
             loadFile >> lastSavedTime;
             loadFile.close();
         }
-        if (lastSavedTime != 0)
+        if (lastSavedTime > 0)
         {
             elapsedTime = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::system_clock::now().time_since_epoch()).count() - lastSavedTime;
             int revenueIntervals = elapsedTime / 10;
+            if(revenueIntervals > 720)
+            {
+                revenueIntervals = 720;
+            }
             for (int i = 0; i < revenueIntervals; i++)
             {
                 Corpo.cash += Corpo.revenue;
