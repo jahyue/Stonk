@@ -1,4 +1,4 @@
-# STONK 📈
+# STONK 
 
 A small idle stock market simulator built with **C++** and **Raylib**.
 
